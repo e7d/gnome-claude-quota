@@ -32,7 +32,7 @@ jobs:
         with: { persist-credentials: false }
       - id: image
         uses: ./.github/actions/ci-image
-        with: { role: publish, token: "${{ secrets.REGISTRY_TOKEN }}" }
+        with: { role: publish, token: "${{ secrets.REGISTRY_TOKEN }}", username: "${{ vars.PACKAGE_USER || github.actor }}" }
 
   lint:
     needs: image
@@ -42,7 +42,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with: { persist-credentials: false }
       - uses: ./.github/actions/ci-container
-        with: { name: lint, image: "${{ needs.image.outputs.image }}", token: "${{ secrets.REGISTRY_TOKEN }}" }
+        with: { name: lint, image: "${{ needs.image.outputs.image }}", token: "${{ secrets.REGISTRY_TOKEN }}", username: "${{ vars.PACKAGE_USER || github.actor }}" }
       - name: lint
         run: docker exec "$C" npm run lint
       - name: shellcheck
@@ -59,7 +59,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with: { persist-credentials: false }
       - uses: ./.github/actions/ci-container
-        with: { name: i18n, image: "${{ needs.image.outputs.image }}", token: "${{ secrets.REGISTRY_TOKEN }}" }
+        with: { name: i18n, image: "${{ needs.image.outputs.image }}", token: "${{ secrets.REGISTRY_TOKEN }}", username: "${{ vars.PACKAGE_USER || github.actor }}" }
       - name: i18n
         run: docker exec "$C" npm run i18n:check
       - name: cleanup
@@ -74,7 +74,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with: { persist-credentials: false }
       - uses: ./.github/actions/ci-container
-        with: { name: test, image: "${{ needs.image.outputs.image }}", token: "${{ secrets.REGISTRY_TOKEN }}" }
+        with: { name: test, image: "${{ needs.image.outputs.image }}", token: "${{ secrets.REGISTRY_TOKEN }}", username: "${{ vars.PACKAGE_USER || github.actor }}" }
       - name: test
         run: docker exec "$C" npm test
       - name: cleanup
@@ -89,7 +89,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with: { persist-credentials: false }
       - uses: ./.github/actions/ci-container
-        with: { name: coverage, image: "${{ needs.image.outputs.image }}", token: "${{ secrets.REGISTRY_TOKEN }}" }
+        with: { name: coverage, image: "${{ needs.image.outputs.image }}", token: "${{ secrets.REGISTRY_TOKEN }}", username: "${{ vars.PACKAGE_USER || github.actor }}" }
       - name: coverage
         run: docker exec "$C" npm run coverage
       - name: cleanup
@@ -108,7 +108,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with: { persist-credentials: false }
       - uses: ./.github/actions/ci-container
-        with: { name: e2e-behaviour, image: "${{ needs.image.outputs.image }}", token: "${{ secrets.REGISTRY_TOKEN }}" }
+        with: { name: e2e-behaviour, image: "${{ needs.image.outputs.image }}", token: "${{ secrets.REGISTRY_TOKEN }}", username: "${{ vars.PACKAGE_USER || github.actor }}" }
       - name: e2e
         run: |
           docker exec -e DEVKIT_KEEP_LOG=ci-out/shell-behaviour.log "$C" bash -c '
@@ -151,7 +151,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with: { persist-credentials: false }
       - uses: ./.github/actions/ci-container
-        with: { name: "e2e-${{ matrix.shard }}", image: "${{ needs.image.outputs.image }}", token: "${{ secrets.REGISTRY_TOKEN }}" }
+        with: { name: "e2e-${{ matrix.shard }}", image: "${{ needs.image.outputs.image }}", token: "${{ secrets.REGISTRY_TOKEN }}", username: "${{ vars.PACKAGE_USER || github.actor }}" }
       - name: e2e
         env: { SHARD: "${{ matrix.shard }}", ARGS: "${{ matrix.args }}" }
         run: |
@@ -189,7 +189,7 @@ jobs:
           merge-multiple: true
           path: .
       - uses: ./.github/actions/ci-container
-        with: { name: a11y, image: "${{ needs.image.outputs.image }}", token: "${{ secrets.REGISTRY_TOKEN }}" }
+        with: { name: a11y, image: "${{ needs.image.outputs.image }}", token: "${{ secrets.REGISTRY_TOKEN }}", username: "${{ vars.PACKAGE_USER || github.actor }}" }
       - name: a11y
         run: docker exec "$C" npm run a11y
       - name: cleanup

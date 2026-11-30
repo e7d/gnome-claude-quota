@@ -30,11 +30,19 @@ retry() {
     return 1
 }
 
+registry_login() {
+    DOCKER_CONFIG="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/ci-image-docker-config.XXXXXX")"
+    export DOCKER_CONFIG
+    trap 'docker logout "$REGISTRY" > /dev/null 2>&1 || true; rm -rf "$DOCKER_CONFIG"' EXIT
+    printf '%s' "${REGISTRY_TOKEN:?}" | docker login "$REGISTRY" -u "${REGISTRY_USER:?}" --password-stdin
+}
+
 publish() {
     if [ -z "${REGISTRY:-}" ]; then
         echo "no registry to share an image through: each job builds its own"
         return 0
     fi
+    registry_login
     if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then
         echo "$IMAGE is already published"
         return 0
@@ -46,6 +54,7 @@ publish() {
 
 use() {
     if [ -n "${REGISTRY:-}" ]; then
+        registry_login
         retry docker pull "$IMAGE"
     else
         build

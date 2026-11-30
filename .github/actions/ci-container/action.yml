@@ -12,12 +12,16 @@ inputs:
     description: Registry token, when REGISTRY is set.
     required: false
     default: ''
+  username:
+    description: Registry account the token belongs to.
+    required: false
+    default: ${{ github.actor }}
 
 runs:
   using: composite
   steps:
     - uses: ./.github/actions/ci-image
-      with: { role: use, image: "${{ inputs.image }}", token: "${{ inputs.token }}" }
+      with: { role: use, image: "${{ inputs.image }}", token: "${{ inputs.token }}", username: "${{ inputs.username }}" }
 
     - name: container
       shell: bash

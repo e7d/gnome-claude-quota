@@ -13,6 +13,10 @@ inputs:
     description: Registry token, when REGISTRY is set.
     required: false
     default: ''
+  username:
+    description: Registry account the token belongs to.
+    required: false
+    default: ${{ github.actor }}
 
 outputs:
   image:
@@ -22,12 +26,6 @@ outputs:
 runs:
   using: composite
   steps:
-    - name: login
-      if: ${{ env.REGISTRY != '' }}
-      shell: bash
-      env: { T: "${{ inputs.token }}", U: "${{ github.actor }}" }
-      run: echo "$T" | docker login "$REGISTRY" -u "$U" --password-stdin
-
     # The tag is the Dockerfile's digest, and the Dockerfile pins the base image, so a new
     # GNOME arrives as the pull request that moves the pin. What is installed is printed
     # before the image is pushed or used, because a version nobody can see is how two CIs
@@ -43,5 +41,5 @@ runs:
 
     - name: ${{ inputs.role }}
       shell: bash
-      env: { ROLE: "${{ inputs.role }}" }
+      env: { ROLE: "${{ inputs.role }}", REGISTRY_TOKEN: "${{ inputs.token }}", REGISTRY_USER: "${{ inputs.username }}" }
       run: bash .github/ci-image.sh "$ROLE"
